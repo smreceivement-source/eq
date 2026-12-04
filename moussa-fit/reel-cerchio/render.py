@@ -4,29 +4,40 @@
 Uso: python3 render.py SRC.mov IMG_DIR FONT_DIR POP.wav OUT.mp4 --width 1080 --fps 30
 """
 import argparse, json, math, subprocess, sys
-from PIL import Image, ImageDraw, ImageFont, ImageFilter
+from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageOps
 
 SPEED = 1.1
 YELLOW = (255, 199, 44, 255)
 WHITE = (255, 255, 255, 255)
 
-# (tempo nel video originale in s, file immagine) – appare sulla parola chiave
+# Ogni frase del "gioco" (più… / meno… / meglio…) = pop + immagine, già presente quando dice "più".
+# (inizio frase nel video originale in s, file immagine). Lati alternati sx/dx a ogni pop.
 CONCEPTS = [
-    (0.40, "01_sollevi_pesante.png"),      # "pesante"
-    (2.06, "02_forte.png"),                # "forte"
-    (5.02, "03_muscoli.png"),              # "muscoli"
-    (7.72, "04_calorie_riposo.png"),       # "calorie"
-    (12.06, "05_perdita_grasso.png"),      # "perdita (di grasso)"
-    (16.36, "06_insulina.png"),            # "sensibilità (all'insulina)"
-    (20.42, "07_stoccaggio_grasso.png"),   # "stoccaggio"
-    (23.68, "08_infiammazione.png"),       # "infiammazione"
-    (26.52, "09_ormoni.png"),              # "ormoni"
-    (29.02, "10_energia.png"),             # "energia"
-    (32.28, "11_allenarti_duramente.png"), # "duramente"
-    (35.82, "12_sollevare_pesante.png"),   # "pesante"
-    (38.98, "13_palestra.png"),            # "palestra"
+    (0.00, "01_sollevi_pesante.png"),   # Più sollevi pesante
+    (1.18, "02_forte.png"),             # più diventi forte
+    (2.64, "02_forte.png"),             # Più diventi forte
+    (3.90, "03_muscoli.png"),           # più costruisci i muscoli
+    (5.56, "03_muscoli.png"),           # Più costruisci i muscoli
+    (6.88, "04_calorie_riposo.png"),    # più bruci calorie a riposo
+    (8.90, "04_calorie_riposo.png"),    # Più bruci calorie a riposo
+    (10.56, "05_perdita_grasso.png"),   # più facile la perdita di grasso
+    (13.00, "05_perdita_grasso.png"),   # Più facile la perdita di grasso
+    (15.08, "06_insulina.png"),         # meglio la sensibilità all'insulina
+    (17.72, "06_insulina.png"),         # Meglio la sensibilità all'insulina
+    (19.58, "07_stoccaggio_grasso.png"),# meno stoccaggio del grasso
+    (21.62, "07_stoccaggio_grasso.png"),# Meno stoccaggio del grasso
+    (23.04, "08_infiammazione.png"),    # meno infiammazione
+    (24.44, "08_infiammazione.png"),    # Meno infiammazione
+    (25.58, "09_ormoni.png"),           # meglio i tuoi ormoni
+    (27.04, "09_ormoni.png"),           # Meglio i tuoi ormoni
+    (28.68, "10_energia.png"),          # più energia
+    (30.00, "10_energia.png"),          # Più energia
+    (30.76, "11_allenarti_duramente.png"), # più voglia di allenarti duramente
+    (33.00, "11_allenarti_duramente.png"), # Più vuoi allenarti duramente
+    (34.60, "12_sollevare_pesante.png"),   # più puoi sollevare pesante
+    (36.80, "13_palestra.png"),            # Tutto il cerchio inizia in palestra
 ]
-SYNC_LEAD = 0.04  # anticipo minimo: l'occhio percepisce il pop sincronizzato sulla sillaba
+SYNC_LEAD = 0.12  # l'immagine è già piena sulla prima sillaba ("più")
 CONCEPTS_END = 40.15
 END_TEXT_FROM = 40.2  # da qui il video ha già testo in basso  # prima della card Instagram già presente nel video
 
@@ -55,7 +66,7 @@ def ease_out_back(x, s=1.9):
 
 
 def build_card(path, size, radius_frac=0.07, border_frac=0.018):
-    im = Image.open(path).convert("RGB").resize((size, size), Image.LANCZOS)
+    im = ImageOps.fit(Image.open(path).convert("RGB"), (size, size), Image.LANCZOS, centering=(0.5, 0.4))
     b = max(2, int(size * border_frac))
     full = size + 2 * b
     card = Image.new("RGBA", (full, full), (0, 0, 0, 0))
@@ -138,7 +149,7 @@ def main():
     nframes = int(dur * a.fps)
 
     card_size = int(W * 0.30)
-    cards = [((t - SYNC_LEAD) / SPEED, build_card(f"{a.imgdir}/{f}", card_size)) for t, f in CONCEPTS]
+    cards = [(max(0.0, t - SYNC_LEAD) / SPEED, build_card(f"{a.imgdir}/{f}", card_size)) for t, f in CONCEPTS]
     end_t = CONCEPTS_END / SPEED
     top = int(H * 0.15)
     xs = [int(W * 0.24), int(W * 0.76)]  # sinistra / destra, alternate seguendo il dito
@@ -151,7 +162,7 @@ def main():
     vf = f"setpts=PTS/{SPEED},fps={a.fps},scale={W}:{H}:flags=lanczos,format=yuv420p[base];[base][1:v]overlay=0:0:format=auto,format=yuv420p[v]"
     delays = [int(t * 1000) for t, _ in cards]
     pops = "".join(f"[2:a]adelay={d}|{d},volume=0.9[p{i}];" for i, d in enumerate(delays))
-    mix = "[0:a]atempo=1.1[sp];" + pops + "[sp]" + "".join(f"[p{i}]" for i in range(len(delays))) + f"amix=inputs={len(delays)+1}:normalize=0:duration=first[a]"
+    mix = "[0:a]atempo=1.1[sp];" + pops + "[sp]" + "".join(f"[p{i}]" for i in range(len(delays))) + f"amix=inputs={len(delays)+1}:normalize=0:duration=first,alimiter=limit=0.79:level=0[a]"
     cmd = ["ffmpeg", "-v", "error", "-y", "-i", a.src,
            "-f", "rawvideo", "-pix_fmt", "rgba", "-s", f"{W}x{H}", "-r", str(a.fps), "-i", "-",
            "-i", a.pop,
