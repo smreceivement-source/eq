@@ -35,10 +35,9 @@ CONCEPTS = [
     (30.76, "11_allenarti_duramente.png"), # più voglia di allenarti duramente
     (33.00, "11_allenarti_duramente.png"), # Più vuoi allenarti duramente
     (34.60, "12_sollevare_pesante.png"),   # più puoi sollevare pesante
-    (36.80, "13_palestra.png"),            # Tutto il cerchio inizia in palestra
 ]
 SYNC_LEAD = 0.12  # l'immagine è già piena sulla prima sillaba ("più")
-CONCEPTS_END = 40.15
+CONCEPTS_END = 36.70  # da "Tutto il cerchio" in poi nessuna immagine
 END_TEXT_FROM = 40.2  # da qui il video ha già testo in basso  # prima della card Instagram già presente nel video
 
 # Sottotitoli: (inizio, fine, testo) nel tempo originale. *parola* = evidenziata in giallo
