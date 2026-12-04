@@ -12,20 +12,21 @@ WHITE = (255, 255, 255, 255)
 
 # (tempo nel video originale in s, file immagine) – appare sulla parola chiave
 CONCEPTS = [
-    (0.08, "01_sollevi_pesante.png"),
-    (1.64, "02_forte.png"),
-    (3.90, "03_muscoli.png"),
-    (6.88, "04_calorie_riposo.png"),
-    (10.56, "05_perdita_grasso.png"),
-    (15.08, "06_insulina.png"),
-    (19.58, "07_stoccaggio_grasso.png"),
-    (23.04, "08_infiammazione.png"),
-    (25.58, "09_ormoni.png"),
-    (28.68, "10_energia.png"),
-    (30.76, "11_allenarti_duramente.png"),
-    (34.60, "12_sollevare_pesante.png"),
-    (37.74, "13_palestra.png"),
+    (0.40, "01_sollevi_pesante.png"),      # "pesante"
+    (2.06, "02_forte.png"),                # "forte"
+    (5.02, "03_muscoli.png"),              # "muscoli"
+    (7.72, "04_calorie_riposo.png"),       # "calorie"
+    (12.06, "05_perdita_grasso.png"),      # "perdita (di grasso)"
+    (16.36, "06_insulina.png"),            # "sensibilità (all'insulina)"
+    (20.42, "07_stoccaggio_grasso.png"),   # "stoccaggio"
+    (23.68, "08_infiammazione.png"),       # "infiammazione"
+    (26.52, "09_ormoni.png"),              # "ormoni"
+    (29.02, "10_energia.png"),             # "energia"
+    (32.28, "11_allenarti_duramente.png"), # "duramente"
+    (35.82, "12_sollevare_pesante.png"),   # "pesante"
+    (38.98, "13_palestra.png"),            # "palestra"
 ]
+SYNC_LEAD = 0.04  # anticipo minimo: l'occhio percepisce il pop sincronizzato sulla sillaba
 CONCEPTS_END = 40.15
 END_TEXT_FROM = 40.2  # da qui il video ha già testo in basso  # prima della card Instagram già presente nel video
 
@@ -137,7 +138,7 @@ def main():
     nframes = int(dur * a.fps)
 
     card_size = int(W * 0.30)
-    cards = [(t / SPEED, build_card(f"{a.imgdir}/{f}", card_size)) for t, f in CONCEPTS]
+    cards = [((t - SYNC_LEAD) / SPEED, build_card(f"{a.imgdir}/{f}", card_size)) for t, f in CONCEPTS]
     end_t = CONCEPTS_END / SPEED
     top = int(H * 0.15)
     xs = [int(W * 0.24), int(W * 0.76)]  # sinistra / destra, alternate seguendo il dito
