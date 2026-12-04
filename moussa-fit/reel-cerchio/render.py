@@ -136,15 +136,16 @@ def main():
     dur = dur_in / SPEED
     nframes = int(dur * a.fps)
 
-    card_size = int(W * 0.46)
+    card_size = int(W * 0.30)
     cards = [(t / SPEED, build_card(f"{a.imgdir}/{f}", card_size)) for t, f in CONCEPTS]
     end_t = CONCEPTS_END / SPEED
-    cx, top = W // 2, int(H * 0.035)
+    top = int(H * 0.15)
+    xs = [int(W * 0.24), int(W * 0.76)]  # sinistra / destra, alternate seguendo il dito
     subs = [(s / SPEED, e / SPEED, render_sub(txt, W, f"{a.fontdir}/Montserrat-900.ttf")) for s, e, txt in SUBS]
     sub_y = int(H * 0.645)
     sub_y_end = int(H * 0.50)
 
-    POP_IN, POP_OUT = 0.20, 0.12
+    POP_IN, POP_OUT = 0.16, 0.10
 
     vf = f"setpts=PTS/{SPEED},fps={a.fps},scale={W}:{H}:flags=lanczos,format=yuv420p[base];[base][1:v]overlay=0:0:format=auto,format=yuv420p[v]"
     delays = [int(t * 1000) for t, _ in cards]
@@ -170,6 +171,8 @@ def main():
                 idx = i
         if idx is not None:
             st, card = cards[idx]
+            cx = xs[idx % 2]
+            side = -1 if idx % 2 == 0 else 1
             k = (t - st) / POP_IN
             if t >= end_t:
                 q = 1 - (t - end_t) / POP_OUT
@@ -185,7 +188,8 @@ def main():
                     c = card.resize((max(1, int(card.width * scale)), max(1, int(card.height * scale))), Image.BILINEAR)
                 if alpha < 1:
                     c = c.copy(); c.putalpha(c.split()[3].point(lambda v: int(v * alpha)))
-                fr.alpha_composite(c, (cx - c.width // 2, top + (card.height - c.height) // 2))
+                slide = int((1 - min(1, max(0, k))) * W * 0.06) * side if t < end_t else 0
+                fr.alpha_composite(c, (cx + slide - c.width // 2, top + (card.height - c.height) // 2))
         for s, e, img in subs:
             if s <= t < e:
                 # nel finale c'è già la scritta "INFO IN DM" in basso: sottotitolo più in alto
