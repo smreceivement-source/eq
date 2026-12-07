@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8">
+<title>Carosello MOUSSA FIT</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,500;0,600;0,700;0,800;0,900;1,800;1,900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --green:#0E8A6A; --red:#E3262B; --yellow:#FFC72C; --teal:#12907A;
+  --ink:#121212; --ink2:#1B1B1B; --white:#fff; --muted:rgba(255,255,255,.72);
+  --stripe:linear-gradient(90deg,var(--green) 0 33.3%,var(--red) 33.3% 66.6%,var(--yellow) 66.6%);
+  --handle:"@moussa_cisse_personal_trainer";
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#333;font-family:Montserrat,sans-serif;color:#fff}
+.slide{width:1080px;height:1350px;position:relative;overflow:hidden;background:radial-gradient(120% 80% at 85% 0%,#1f2a26 0%,var(--ink) 55%);margin-bottom:40px}
+.y{color:var(--yellow)}
+
+/* header */
+.hd{position:absolute;top:52px;left:64px;right:64px;display:flex;align-items:center;justify-content:space-between;z-index:5}
+.brand{display:flex;align-items:center;gap:16px}
+.brand img{width:74px;height:74px;filter:drop-shadow(0 6px 16px rgba(0,0,0,.5))}
+.brand .t{font:italic 900 30px/1 Montserrat;letter-spacing:.5px}
+.brand .t b{color:var(--yellow)}
+.brand .s{font:700 12px/1 Montserrat;letter-spacing:4.5px;color:var(--muted);margin-top:7px}
+.pg{font:800 18px/1 Montserrat;letter-spacing:4px;color:var(--muted)}
+.pg b{color:#fff}
+
+/* footer */
+.ft{position:absolute;left:0;right:0;bottom:0;z-index:5}
+.ft .tx{display:flex;justify-content:space-between;align-items:center;padding:0 64px 26px;font:700 15px/1 Montserrat;letter-spacing:3px;color:var(--muted)}
+.ft .tx b{color:#fff}
+.ft .bar{height:12px;background:var(--stripe)}
+
+.lab{display:inline-block;font:800 18px/1 Montserrat;letter-spacing:6px;color:var(--ink);background:var(--yellow);padding:11px 16px;border-radius:6px}
+.lab.g{background:var(--green);color:#fff}
+.h1{font:italic 900 86px/.95 Montserrat;text-transform:uppercase;letter-spacing:-1px}
+.h2{font:italic 900 64px/.98 Montserrat;text-transform:uppercase;letter-spacing:-.5px}
+.body{font:500 25px/1.42 Montserrat;color:var(--muted)}
+.body b{color:#fff;font-weight:800}
+.mini{height:8px;width:150px;background:var(--stripe);border-radius:4px}
+
+/* photo frames */
+.ph{position:relative;border-radius:26px;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.55)}
+.ph img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 30%}
+.tag{position:absolute;top:18px;left:18px;font:italic 900 26px/1 Montserrat;letter-spacing:1px;padding:10px 16px 9px;border-radius:8px;text-transform:uppercase}
+.tag.pre{background:rgba(18,18,18,.82);color:#fff;border:2px solid rgba(255,255,255,.35)}
+.tag.post{background:var(--yellow);color:var(--ink)}
+.ph.bd-y{border:4px solid var(--yellow)}
+
+/* ---------- 1 cover ---------- */
+.s1 .halves{position:absolute;inset:0;display:flex}
+.s1 .halves div{flex:1;position:relative}
+.s1 .halves img{width:100%;height:100%;object-fit:cover;object-position:50% 25%}
+.s1 .halves div+div{border-left:6px solid var(--yellow)}
+.s1 .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,10,10,.75) 0%,rgba(10,10,10,.05) 22%,rgba(10,10,10,.1) 40%,rgba(10,10,10,.88) 62%,rgba(10,10,10,.97) 100%)}
+.s1 .tags{position:absolute;top:170px;left:0;right:0;display:flex}
+.s1 .tags div{flex:1;padding-left:40px}
+.s1 .tags div+div{padding-left:46px}
+.s1 .tag{position:static;display:inline-block}
+.s1 .copy{position:absolute;left:64px;right:64px;bottom:118px}
+.s1 .pill{display:inline-flex;gap:12px;align-items:center;font:800 19px/1 Montserrat;letter-spacing:5px;background:var(--yellow);color:var(--ink);padding:12px 18px;border-radius:999px}
+.s1 .h1{font-size:118px;margin:26px 0 22px}
+.s1 .sub{font:600 30px/1.3 Montserrat;color:#fff;max-width:880px}
+.s1 .sub em{font-style:normal;color:var(--yellow)}
+.s1 .swipe{position:absolute;right:64px;bottom:136px;font:800 18px/1 Montserrat;letter-spacing:5px;color:var(--muted)}
+
+/* ---------- 2 prima + fasi ---------- */
+.s2 .wrap,.s3 .wrap{position:absolute;top:172px;left:64px;right:64px;bottom:112px;display:flex;gap:44px}
+.s2 .ph,.s3 .ph{width:400px;flex:none}
+.col{flex:1;display:flex;flex-direction:column}
+.col .h2{margin:22px 0 18px}
+.phase{display:flex;gap:20px;align-items:flex-start;padding:34px 0;border-top:1px solid rgba(255,255,255,.12)}
+.phase .n{font:italic 900 64px/.8 Montserrat;width:74px;flex:none}
+.phase .k{font:italic 900 31px/1.08 Montserrat;text-transform:uppercase}
+.phase .d{font:500 22px/1.4 Montserrat;color:var(--muted);margin-top:7px}
+.phase.now{background:rgba(255,199,44,.08);border:2px solid var(--yellow);border-radius:18px;padding:24px 20px;margin-top:auto;position:relative}
+.now-pill{position:absolute;top:-14px;right:18px;font:800 12px/1 Montserrat;letter-spacing:3px;background:var(--yellow);color:var(--ink);padding:6px 9px;border-radius:999px;vertical-align:4px;font-style:normal}
+
+/* ---------- 3 dopo + metodo ---------- */
+.checks{list-style:none;margin:18px 0 26px}
+.checks li{display:flex;gap:16px;align-items:center;font:700 24px/1.25 Montserrat;padding:11px 0}
+.checks li i{width:36px;height:36px;border-radius:50%;background:var(--yellow);flex:none;display:grid;place-items:center}
+.checks li i:after{content:"";width:13px;height:7px;border:solid var(--ink);border-width:0 0 4px 4px;transform:rotate(-45deg) translate(1px,-2px)}
+.quote{margin-top:auto;padding:26px 28px;border-radius:20px;background:var(--ink2);border-left:8px solid var(--yellow);font:italic 800 27px/1.32 Montserrat}
+.quote small{display:block;font:800 15px/1 Montserrat;font-style:normal;letter-spacing:4px;color:var(--yellow);margin-top:16px}
+
+/* ---------- 4 testimonianza ---------- */
+.s4 .top{position:absolute;top:172px;left:64px;right:64px}
+.s4 .h2{margin-top:20px}
+.s4 .grid{position:absolute;top:390px;left:64px;right:64px;bottom:112px;display:flex;gap:30px}
+.s4 .ba{width:410px;flex:none;display:flex;flex-direction:column;gap:22px}
+.s4 .pair{display:flex;gap:12px;flex:1}
+.s4 .pair .ph{flex:1;border-radius:20px}
+.s4 .pair .tag{font-size:20px;top:12px;left:12px;padding:8px 11px 7px}
+.s4 .stats{display:flex;justify-content:space-between;background:var(--ink2);border-radius:18px;padding:20px 22px}
+.s4 .stats div{font:italic 900 40px/1 Montserrat}
+.s4 .stats div small{display:block;font:800 13px/1 Montserrat;font-style:normal;letter-spacing:3px;color:var(--muted);margin-top:8px}
+.s4 .stats div:nth-child(1){color:var(--green)} .s4 .stats div:nth-child(2){color:var(--red)} .s4 .stats div:nth-child(3){color:var(--yellow)}
+.s4 .chats{flex:1;display:flex;flex-direction:column;gap:18px;justify-content:center}
+.chat{position:relative;border-radius:22px;overflow:hidden;border:3px solid rgba(255,255,255,.14);box-shadow:0 20px 50px rgba(0,0,0,.5)}
+.chat img{display:block;width:100%}
+.qm{position:absolute;top:120px;right:58px;font:italic 900 300px/1 Montserrat;color:var(--yellow);opacity:.14}
+
+/* ---------- 5 CTA ---------- */
+.s5 .bg{position:absolute;inset:0;display:flex;filter:grayscale(.3) blur(2px);opacity:.38}
+.s5 .bg img{flex:1;width:50%;height:100%;object-fit:cover;object-position:50% 25%}
+.s5 .shade{position:absolute;inset:0;background:radial-gradient(90% 60% at 50% 50%,rgba(12,12,12,.7),rgba(12,12,12,.97))}
+.s5 .c{position:absolute;top:170px;left:84px;right:84px;bottom:110px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.s5 .logo{width:170px;height:170px;filter:drop-shadow(0 10px 30px rgba(0,0,0,.6))}
+.s5 .h1{font-size:92px;margin:26px 0 16px}
+.s5 .sub{font:600 26px/1.35 Montserrat;color:var(--muted)}
+.steps{margin:40px 0 0;width:100%;display:flex;flex-direction:column;gap:16px}
+.step{display:flex;align-items:center;gap:24px;background:rgba(27,27,27,.88);border:1px solid rgba(255,255,255,.1);border-radius:22px;padding:26px 30px;text-align:left}
+.step .n{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;font:italic 900 30px/1 Montserrat;flex:none}
+.step .k{font:italic 900 34px/1.1 Montserrat;text-transform:uppercase}
+.step .k em{font-style:italic;color:var(--yellow)}
+.cta{margin-top:46px;font:900 28px/1 Montserrat;letter-spacing:3px;background:var(--yellow);color:var(--ink);padding:24px 44px;border-radius:999px;box-shadow:0 14px 40px rgba(255,199,44,.25)}
+.s5 .note{font:700 17px/1 Montserrat;letter-spacing:4px;color:var(--muted);margin-top:22px}
+/* Alessia: varianti */
+.col{min-width:0}
+.twochat{position:absolute;top:340px;left:64px;right:64px;bottom:112px;display:flex;gap:24px;align-items:flex-start}
+.twochat .chat{flex:1}
+.s4 .ba{width:470px}
+.s4 .chats{flex:none;width:420px;margin-left:auto}
+.s4 .chat img{max-height:1000px;object-fit:cover;object-position:top}
+.s3 .pairmini{display:flex;gap:10px;height:300px;margin-bottom:22px}
+.s3 .pairmini .ph{flex:1;border-radius:18px}
+.s3 .pairmini .tag{font-size:18px;top:10px;left:10px;padding:7px 10px 6px}
+</style></head>
+<body>
+
+<!-- 1 COVER -->
+<section class="slide s1" id="s1">
+  <div class="halves"><div><img src="img/pprima.jpg"></div><div><img src="img/pdopo.jpg"></div></div>
+  <div class="shade"></div>
+  <div class="hd"><div class="brand"><img src="img/logo_mc_dark.png"><div><div class="t">MOUSSA<b>FIT</b></div><div class="s">BY COACH MOUSSA</div></div></div><div class="pg"><b>01</b> / 05</div></div>
+  <div class="tags"><div><span class="tag pre">Prima</span></div><div><span class="tag post">Dopo</span></div></div>
+  <div class="copy">
+    <span class="pill">MENO DI 5 MESI · PERCORSO 1:1</span>
+    <div class="h1">Il prima e<br>il <span class="y">dopo</span><br>di Alessia</div>
+    <div class="sub">Dopo tanti percorsi andati male, ha <em>ritrovato se stessa</em> con il mio metodo.</div>
+  </div>
+  <div class="swipe">SCORRI →</div>
+  <div class="ft"><div class="tx"><span>PERCORSO DI TRASFORMAZIONE CORPOREA <b>1:1</b></span><span>DAL VIVO E ONLINE</span></div><div class="bar"></div></div>
+</section>
+
+<!-- 2 PRIMA + METODO -->
+<section class="slide s2" id="s2">
+  <div class="hd"><div class="brand"><img src="img/logo_mc_dark.png"><div><div class="t">MOUSSA<b>FIT</b></div><div class="s">BY COACH MOUSSA</div></div></div><div class="pg"><b>02</b> / 05</div></div>
+  <div class="wrap">
+    <div class="ph"><img src="img/prima.jpg"><span class="tag pre">Prima</span></div>
+    <div class="col">
+      <span class="lab" style="align-self:flex-start">IL PERCORSO DI ALESSIA</span>
+      <div class="h2">Da percorsi<br>falliti a un<br><span class="y">metodo</span></div>
+      <div class="body" style="font-size:23px;margin-bottom:18px">Alessia arrivava da diversi percorsi che <b>non l'avevano accompagnata</b> in modo efficace al suo obiettivo.</div>
+      <div class="phase"><div class="n" style="color:var(--green)">01</div><div><div class="k">Scansione corporea</div><div class="d">Siamo partiti dai dati reali del suo corpo.</div></div></div>
+      <div class="phase"><div class="n" style="color:var(--red)">02</div><div><div class="k">Piano d'azione strategico</div><div class="d">Personalizzato su di lei, sui suoi tempi e sulle sue esigenze.</div></div></div>
+      <div class="phase now"><div class="n" style="color:var(--yellow)">03</div><div><div class="k">Insieme fino all'obiettivo</div><div class="d">Risultato raggiunto in <b style="color:#fff">meno di 5 mesi</b>.</div></div><span class="now-pill">OBIETTIVO</span></div>
+    </div>
+  </div>
+  <div class="ft"><div class="tx"><span>PERCORSO DI TRASFORMAZIONE CORPOREA <b>1:1</b></span><span>@MOUSSA_CISSE_PERSONAL_TRAINER</span></div><div class="bar"></div></div>
+</section>
+
+<!-- 3 DOPO + RISULTATI -->
+<section class="slide s3" id="s3">
+  <div class="hd"><div class="brand"><img src="img/logo_mc_dark.png"><div><div class="t">MOUSSA<b>FIT</b></div><div class="s">BY COACH MOUSSA</div></div></div><div class="pg"><b>03</b> / 05</div></div>
+  <div class="wrap">
+    <div class="ph bd-y"><img src="img/dopo.jpg"><span class="tag post">Dopo</span></div>
+    <div class="col">
+      <span class="lab g" style="align-self:flex-start">I RISULTATI</span>
+      <div class="h2" style="font-size:56px">Molto più<br>della <span class="y">bilancia</span></div>
+      <div class="pairmini"><div class="ph"><img src="img/pprima.jpg"><span class="tag pre">Prima</span></div><div class="ph bd-y"><img src="img/pdopo.jpg"><span class="tag post">Dopo</span></div></div>
+      <ul class="checks" style="margin:0 0 20px">
+        <li><i></i>Diversi chili persi</li>
+        <li><i></i>Tono muscolare ricostruito</li>
+        <li><i></i>Ginocchio, postura e movimenti corretti</li>
+        <li><i></i>Ritrovato il piacere di allenarsi</li>
+      </ul>
+      <div class="quote" style="font-size:25px">Un percorso che è andato ben oltre le mie aspettative.<small>— ALESSIA</small></div>
+    </div>
+  </div>
+  <div class="ft"><div class="tx"><span>PERCORSO DI TRASFORMAZIONE CORPOREA <b>1:1</b></span><span>@MOUSSA_CISSE_PERSONAL_TRAINER</span></div><div class="bar"></div></div>
+</section>
+
+<!-- 4 TESTIMONIANZA -->
+<section class="slide s4" id="s4">
+  <div class="qm">“</div>
+  <div class="hd"><div class="brand"><img src="img/logo_mc_dark.png"><div><div class="t">MOUSSA<b>FIT</b></div><div class="s">BY COACH MOUSSA</div></div></div><div class="pg"><b>04</b> / 05</div></div>
+  <div class="top"><span class="lab">TESTIMONIANZA</span><div class="h2">La parola ad <span class="y">Alessia</span></div></div>
+  <div class="twochat"><div class="chat"><img src="img/chat_a.jpg"></div><div class="chat"><img src="img/chat_b.jpg"></div></div>
+  <div class="stats" style="position:absolute;left:64px;right:64px;bottom:120px;padding:22px 60px"><div>&lt;5<small>MESI</small></div><div>1:1<small>COACHING</small></div><div>100%<small>SU MISURA</small></div></div>
+  <div class="ft"><div class="tx"><span>PERCORSO DI TRASFORMAZIONE CORPOREA <b>1:1</b></span><span>@MOUSSA_CISSE_PERSONAL_TRAINER</span></div><div class="bar"></div></div>
+</section>
+
+<!-- 5 CTA -->
+<section class="slide s5" id="s5">
+  <div class="bg"><img src="img/pprima.jpg"><img src="img/pdopo.jpg"></div>
+  <div class="shade"></div>
+  <div class="hd"><div class="brand"><img src="img/logo_mc_dark.png"><div><div class="t">MOUSSA<b>FIT</b></div><div class="s">BY COACH MOUSSA</div></div></div><div class="pg"><b>05</b> / 05</div></div>
+  <div class="c">
+    <img class="logo" src="img/logo_mc_dark.png">
+    <div class="h1">Inizia la <span class="y">tua</span><br>trasformazione</div>
+    <div class="sub">I miei percorsi 1:1 sono disponibili <b style="color:#fff">dal vivo e online</b>.</div>
+    <div class="steps">
+      <div class="step"><div class="n" style="background:var(--green)">1</div><div class="k">Clicca sul <em>link in bio</em></div></div>
+      <div class="step"><div class="n" style="background:var(--red)">2</div><div class="k">Compila l'<em>anamnesi</em></div></div>
+      <div class="step"><div class="n" style="background:var(--yellow);color:var(--ink)">3</div><div class="k">Prima consulenza <em>privata con me</em></div></div>
+    </div>
+    <div class="cta">LINK IN BIO →</div>
+    <div class="note">@MOUSSA_CISSE_PERSONAL_TRAINER</div>
+  </div>
+  <div class="ft"><div class="tx"><span>PERCORSO DI TRASFORMAZIONE CORPOREA <b>1:1</b></span><span>DAL VIVO E ONLINE</span></div><div class="bar"></div></div>
+</section>
+</body></html>
