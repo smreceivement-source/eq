@@ -125,6 +125,18 @@ body{background:#333;font-family:Montserrat,sans-serif;color:#fff}
 .s3 .pairmini{display:flex;gap:10px;height:300px;margin-bottom:22px}
 .s3 .pairmini .ph{flex:1;border-radius:18px}
 .s3 .pairmini .tag{font-size:18px;top:10px;left:10px;padding:7px 10px 6px}
+
+/* confronto prima/dopo per angolazione */
+.s3 .checks li{font-size:29px;padding:20px 0}
+.s3 .checks li i{width:42px;height:42px}
+.cmp .halves{position:absolute;top:156px;left:0;right:0;height:1010px;display:flex}
+.cmp .halves div{flex:1;position:relative;overflow:hidden}
+.cmp .halves img{width:100%;height:100%;object-fit:cover}
+.cmp .halves div+div{border-left:6px solid var(--yellow)}
+.cmp .halves .tag{top:22px;left:24px}
+.cmp .band{position:absolute;left:64px;right:64px;top:1190px;display:flex;align-items:center;justify-content:space-between}
+.cmp .band .h2{font-size:68px}
+.cmp .fade{position:absolute;left:0;right:0;top:1060px;height:106px;background:linear-gradient(180deg,rgba(18,18,18,0),rgba(18,18,18,.9))}
 </style></head>
 <body>
 
@@ -141,6 +153,33 @@ body{background:#333;font-family:Montserrat,sans-serif;color:#fff}
   </div>
   <div class="swipe">SCORRI →</div>
   <div class="ft"><div class="tx"><span>PERCORSO DI TRASFORMAZIONE CORPOREA <b>1:1</b></span><span>DAL VIVO E ONLINE</span></div><div class="bar"></div></div>
+</section>
+
+<!-- CONFRONTO <span class="y">Frontale</span> -->
+<section class="slide cmp" id="c1">
+  <div class="hd"><div class="brand"><img src="img/logo_mc_dark.png"><div><div class="t">COACH <b>MOUSSA</b></div><div class="s">PERSONAL TRAINER</div></div></div></div>
+  <div class="halves"><div><img src="img/front_prima.jpg" style="object-position:50% 20%"><span class="tag pre">Prima</span></div><div><img src="img/front_dopo.jpg" style="object-position:50% 0%"><span class="tag post">Dopo</span></div></div>
+  <div class="fade"></div>
+  <div class="band"><div class="h2"><span class="y">Frontale</span></div><span class="lab">PRIMA E DOPO</span></div>
+  <div class="ft"><div class="tx"><span>PERCORSO DI TRASFORMAZIONE CORPOREA <b>1:1</b></span><span>@MOUSSA_CISSE_PERSONAL_TRAINER</span></div><div class="bar"></div></div>
+</section>
+
+<!-- CONFRONTO <span class="y">Posteriore</span> -->
+<section class="slide cmp" id="c2">
+  <div class="hd"><div class="brand"><img src="img/logo_mc_dark.png"><div><div class="t">COACH <b>MOUSSA</b></div><div class="s">PERSONAL TRAINER</div></div></div></div>
+  <div class="halves"><div><img src="img/post_prima.jpg" style="object-position:50% 0%"><span class="tag pre">Prima</span></div><div><img src="img/post_dopo.jpg" style="object-position:50% 30%"><span class="tag post">Dopo</span></div></div>
+  <div class="fade"></div>
+  <div class="band"><div class="h2"><span class="y">Posteriore</span></div><span class="lab">PRIMA E DOPO</span></div>
+  <div class="ft"><div class="tx"><span>PERCORSO DI TRASFORMAZIONE CORPOREA <b>1:1</b></span><span>@MOUSSA_CISSE_PERSONAL_TRAINER</span></div><div class="bar"></div></div>
+</section>
+
+<!-- CONFRONTO <span class="y">Laterale</span> -->
+<section class="slide cmp" id="c3">
+  <div class="hd"><div class="brand"><img src="img/logo_mc_dark.png"><div><div class="t">COACH <b>MOUSSA</b></div><div class="s">PERSONAL TRAINER</div></div></div></div>
+  <div class="halves"><div><img src="img/pprima.jpg" style="object-position:50% 40%"><span class="tag pre">Prima</span></div><div><img src="img/pdopo.jpg" style="object-position:50% 40%"><span class="tag post">Dopo</span></div></div>
+  <div class="fade"></div>
+  <div class="band"><div class="h2"><span class="y">Laterale</span></div><span class="lab">PRIMA E DOPO</span></div>
+  <div class="ft"><div class="tx"><span>PERCORSO DI TRASFORMAZIONE CORPOREA <b>1:1</b></span><span>@MOUSSA_CISSE_PERSONAL_TRAINER</span></div><div class="bar"></div></div>
 </section>
 
 <!-- 2 PRIMA + METODO -->
@@ -168,7 +207,6 @@ body{background:#333;font-family:Montserrat,sans-serif;color:#fff}
     <div class="col">
       <span class="lab g" style="align-self:flex-start">I RISULTATI</span>
       <div class="h2" style="font-size:56px">Molto più<br>della <span class="y">bilancia</span></div>
-      <div class="pairmini"><div class="ph"><img src="img/pprima.jpg"><span class="tag pre">Prima</span></div><div class="ph bd-y"><img src="img/pdopo.jpg"><span class="tag post">Dopo</span></div></div>
       <ul class="checks" style="margin:0 0 20px">
         <li><i></i>Diversi chili persi</li>
         <li><i></i>Tono muscolare ricostruito</li>
