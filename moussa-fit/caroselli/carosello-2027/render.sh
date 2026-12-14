@@ -5,9 +5,9 @@
 # OVERLAY_DIR = PNG trasparenti di overlay.html (node render_slides.js con omitBackground).
 set -e
 R=$1; O=$2; OUT=$3; mkdir -p "$OUT"
-mk(){ ffmpeg -v error -y -ss "$2" -t 5 -i "$R/$1" -i "$O/slide_0$3.png" -filter_complex \
+mk(){ ffmpeg -v error -y -ss "$2" -t 5.2 -i "$R/$1" -i "$O/slide_0$3.png" -filter_complex \
 "[0:v]fps=30,scale=1080:1920,split[a][b];[a]crop=1080:1350:0:285,boxblur=40:2,colorchannelmixer=rr=.38:gg=.38:bb=.38[bg];[b]scale=598:1064:flags=lanczos[fg];[bg][fg]overlay=241:272[v];[v][1:v]overlay=0:0,format=yuv420p" \
--an -c:v libx264 -preset slow -crf 17 -movflags +faststart "$OUT/MOUSSA_carosello_0$3.mp4"; }
+-frames:v 150 -an -c:v libx264 -preset slow -crf 17 -movflags +faststart "$OUT/MOUSSA_carosello_0$3.mp4"; }
 mk IMG_3342.mov 0.5 1   # "Se nel 2027"
 mk IMG_3285.mov 0.2 2   # "Inizio"
 mk IMG_2852.mov 0.0 3   # "Non sarai da sola"
