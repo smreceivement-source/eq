@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Carosello 2027 – versione DEFINITIVA verticale 9:16 a tutto schermo.
+# Carosello 2027 – stile SCURO originale (header MOUSSAFIT, titoli black italic), immagine intera 9:16 senza oscuramento.
+# Overlay: overlay_scuro.html (attuale) | overlay.html (versione sottile).
 # Clip intera 1080x1920, nessuna cornice, nessun taglio, nessun oscuramento.
 # Testi sottili centrati in alto (zona con meno movimento), 5 s esatti (150 frame).
 # Uso: ./render.sh RAW_DIR OVERLAY_DIR OUT_DIR
