@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8">
+<title>Carosello 2027 overlay</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,800;1,900&display=swap" rel="stylesheet">
+<style>
+:root{--green:#0E8A6A;--red:#E3262B;--yellow:#FFC72C;--ink:#121212;--muted:rgba(255,255,255,.78);
+--stripe:linear-gradient(90deg,var(--green) 0 33.3%,var(--red) 33.3% 66.6%,var(--yellow) 66.6%)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:transparent;font-family:Montserrat,sans-serif;color:#fff}
+.slide{width:1080px;height:1350px;position:relative;overflow:hidden;background:transparent}
+.y{color:var(--yellow)}
+.hd{position:absolute;top:30px;left:0;right:0;display:flex;justify-content:center}
+.brand{display:flex;align-items:center;gap:12px}
+.brand img{width:52px;height:52px}
+.brand .t{font:italic 900 22px/1 Montserrat}
+.brand .t b{color:var(--yellow)}
+.brand .s{font:700 10px/1 Montserrat;letter-spacing:4px;color:var(--muted);margin-top:5px}
+.tx{position:absolute;top:98px;left:40px;right:40px;height:166px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;text-shadow:0 2px 14px rgba(0,0,0,.55)}
+.h{font:700 33px/1.18 Montserrat;text-transform:uppercase;letter-spacing:.5px}
+.h b{font-weight:800;color:var(--yellow)}
+.sub{font:500 19px/1.4 Montserrat;color:var(--muted);margin-top:10px}
+.sub b{color:#fff;font-weight:700}
+.chip{display:inline-block;background:var(--yellow);color:var(--ink);font-weight:800;padding:2px 12px 3px;border-radius:5px;text-shadow:none}
+.win{position:absolute;left:240px;top:271px;width:600px;height:1066px;border:1px solid rgba(255,255,255,.18);border-radius:2px}
+.bar{position:absolute;left:0;right:0;bottom:0;height:12px;background:var(--stripe)}
+/* CTA */
+.cta{background:radial-gradient(110% 70% at 50% 35%,#1d2622 0%,#0b0b0b 60%,#050505 100%)}
+.cta .c{position:absolute;inset:0 70px 60px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.cta .logo{width:190px;height:190px;filter:drop-shadow(0 10px 30px rgba(0,0,0,.6))}
+.cta .nm{font:italic 900 38px/1 Montserrat;margin-top:22px}
+.cta .nm b{color:var(--yellow)}
+.cta .nms{font:700 14px/1 Montserrat;letter-spacing:7px;color:var(--muted);margin-top:10px}
+.cta .line{width:120px;height:6px;background:var(--stripe);border-radius:3px;margin:46px 0 44px}
+.cta .k{font:600 30px/1 Montserrat;letter-spacing:6px;color:var(--muted)}
+.cta .word{font:italic 900 112px/1 Montserrat;color:var(--ink);background:var(--yellow);padding:14px 36px 20px;border-radius:12px;margin:22px 0;letter-spacing:-1px}
+.cta .s1{font:600 30px/1.35 Montserrat}
+.cta .s2{font:500 22px/1.4 Montserrat;color:var(--muted);margin-top:14px}
+.cta .h2{font:700 20px/1 Montserrat;letter-spacing:3px;color:var(--yellow);margin-top:54px}
+</style></head><body>
+
+<section class="slide" id="o1">
+  <div class="hd"><div class="brand"><img src="img/logo_mc_dark.png"><div><div class="t">COACH <b>MOUSSA</b></div><div class="s">PERSONAL TRAINER</div></div></div></div>
+  <div class="tx"><div class="h">Se nel <b>2027</b> non vuoi ritrovarti<br>nel corpo in cui sei oggi</div></div>
+  <div class="win"></div><div class="bar"></div>
+</section>
+
+<section class="slide" id="o2">
+  <div class="hd"><div class="brand"><img src="img/logo_mc_dark.png"><div><div class="t">COACH <b>MOUSSA</b></div><div class="s">PERSONAL TRAINER</div></div></div></div>
+  <div class="tx"><div class="h">Nessun percorso di cambiamento è facile,<br>ma tutti iniziano da una scelta: <span class="chip">“INIZIO”</span></div></div>
+  <div class="win"></div><div class="bar"></div>
+</section>
+
+<section class="slide" id="o3">
+  <div class="hd"><div class="brand"><img src="img/logo_mc_dark.png"><div><div class="t">COACH <b>MOUSSA</b></div><div class="s">PERSONAL TRAINER</div></div></div></div>
+  <div class="tx"><div class="h">E questa volta, nella tua sfida,<br><b>non sarai da sola</b></div>
+  <div class="sub">Avrai un coach che studia per te un <b>metodo personalizzato</b><br>che ti accompagna per tutta la durata del percorso.</div></div>
+  <div class="win"></div><div class="bar"></div>
+</section>
+
+<section class="slide" id="o4">
+  <div class="hd"><div class="brand"><img src="img/logo_mc_dark.png"><div><div class="t">COACH <b>MOUSSA</b></div><div class="s">PERSONAL TRAINER</div></div></div></div>
+  <div class="tx"><div class="h">Il mio metodo <b>parte da te</b></div>
+  <div class="sub">Dalla tua <b>scansione corporea</b> analizziamo la tua situazione attuale<br>e definiamo i tuoi obiettivi. Da lì creo la <b>strategia perfetta per te</b>,<br>100% personalizzata, per arrivare al risultato nel minor tempo possibile.</div></div>
+  <div class="win"></div><div class="bar"></div>
+</section>
+
+<section class="slide cta" id="o5">
+  <div class="c">
+    <img class="logo" src="img/logo_mc_dark.png">
+    <div class="nm">COACH <b>MOUSSA</b></div><div class="nms">PERSONAL TRAINER</div>
+    <div class="line"></div>
+    <div class="k">SCRIVIMI</div>
+    <div class="word">“PERCORSO”</div>
+    <div class="k">IN DM</div>
+    <div class="s1" style="margin-top:46px">Iniziamo a costruire la tua trasformazione.</div>
+    <div class="s2">Percorsi personalizzati 1 a 1, dal vivo e online</div>
+    <div class="h2">@moussa_cisse_personal_trainer</div>
+  </div>
+  <div class="bar"></div>
+</section>
+</body></html>
