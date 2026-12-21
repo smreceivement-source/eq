@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="it"><head><meta charset="utf-8"><link rel="stylesheet" href="style.css"><title>Biglietti</title>
+<!DOCTYPE html><html lang="it"><head><meta charset="utf-8"><link rel="stylesheet" href="style.css"><title>Biglietti Tombola di Natale</title>
 <style>
 @page{size:A4;margin:0}
 body{background:#fff}
@@ -16,12 +16,12 @@ body{background:#fff}
 .main i.s{position:absolute;color:#fff;opacity:.35;font-style:normal}
 </style></head><body><div id="r"></div>
 <script>
-const N=100,per=10;let h='';
-for(let p=0;p<N/per;p++){h+='<div class="page">';
- for(let k=1;k<=per;k++){const n=String(p*per+k).padStart(3,'0');
-  h+=`<div class="t"><div class="stub">Lotteria<br>di Natale<b>${n}</b>Nome<div class="line"></div></div>
+const N=25,per=10;let h='';
+for(let p=0;p<Math.ceil(N/per);p++){h+='<div class="page">';
+ for(let k=1;k<=per&&p*per+k<=N;k++){const n=String(p*per+k).padStart(2,'0');
+  h+=`<div class="t"><div class="stub">Tombola<br>di Natale<b>${n}</b>Nome<div class="line"></div></div>
   <div class="main"><i class="s" style="left:4mm;top:3mm">❄</i><i class="s" style="right:5mm;top:5mm">❄</i><i class="s" style="right:12mm;bottom:3mm">❄</i>
-  <div class="script">Lotteria</div><div class="ttl">DI NATALE</div><div class="num">N° ${n}</div>
+  <div class="script">La Tombola</div><div class="ttl">DI NATALE</div><div class="num">N° ${n}</div>
   <div class="tg">📸 Fai una foto e tagga nelle tue stories<br><b>@moussa_Cisse_Personal_Trainer · @_miami_bar</b></div></div></div>`}
  h+='</div>'}
 document.getElementById('r').innerHTML=h;
