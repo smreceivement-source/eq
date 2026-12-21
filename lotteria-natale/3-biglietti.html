@@ -1,0 +1,28 @@
+<!DOCTYPE html><html lang="it"><head><meta charset="utf-8"><link rel="stylesheet" href="style.css"><title>Biglietti</title>
+<style>
+@page{size:A4;margin:0}
+body{background:#fff}
+.page{width:210mm;height:297mm;padding:8mm;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(5,1fr);gap:0;page-break-after:always}
+.t{border:1px dashed #999;display:flex;padding:2.5mm}
+.stub{width:24mm;border-right:2px dashed var(--gold);display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--dgreen);font-size:7pt;text-align:center;padding-right:2mm;gap:1mm}
+.stub b{font-size:20pt;font-family:'Playfair Display',serif;color:var(--red)}
+.stub .line{width:100%;border-bottom:1px solid #bbb;height:4mm}
+.main{flex:1;margin-left:2.5mm;border-radius:3mm;background:radial-gradient(ellipse at 30% 20%,#1a5a43,var(--green) 60%,var(--dgreen));color:var(--cream);position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;border:1.2mm solid var(--gold)}
+.main .script{font-size:24pt;line-height:.9}
+.main .ttl{font-family:'Playfair Display',serif;font-weight:900;letter-spacing:2px;font-size:15pt}
+.main .num{margin-top:1.5mm;background:var(--red);border:.6mm solid var(--gold);color:#fff;font-weight:900;font-size:22pt;border-radius:10mm;padding:0 6mm;font-family:Montserrat}
+.main .tg{font-size:5.6pt;margin-top:1.6mm;opacity:.95;line-height:1.35}
+.main .tg b{color:var(--gold)}
+.main i.s{position:absolute;color:#fff;opacity:.35;font-style:normal}
+</style></head><body><div id="r"></div>
+<script>
+const N=100,per=10;let h='';
+for(let p=0;p<N/per;p++){h+='<div class="page">';
+ for(let k=1;k<=per;k++){const n=String(p*per+k).padStart(3,'0');
+  h+=`<div class="t"><div class="stub">Lotteria<br>di Natale<b>${n}</b>Nome<div class="line"></div></div>
+  <div class="main"><i class="s" style="left:4mm;top:3mm">❄</i><i class="s" style="right:5mm;top:5mm">❄</i><i class="s" style="right:12mm;bottom:3mm">❄</i>
+  <div class="script">Lotteria</div><div class="ttl">DI NATALE</div><div class="num">N° ${n}</div>
+  <div class="tg">📸 Fai una foto e tagga nelle tue stories<br><b>@moussa_Cisse_Personal_Trainer · @_miami_bar</b></div></div></div>`}
+ h+='</div>'}
+document.getElementById('r').innerHTML=h;
+</script></body></html>
