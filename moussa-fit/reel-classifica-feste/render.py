@@ -304,7 +304,7 @@ def main():
 
     fill_times = {RANK[s]: T(s, ROW_AT[s]) for s in RANK}
     badges = {n: row_badge(n, fd) for n in LABELS}
-    ROW_Y = 1160
+    ROW_Y = 1316
     panel = Panel(fd)
     nums = {s: (T(s, NUM_AT[s]), number_img(RANK[s], fd)) for s in RANK}
     card_size = 340
@@ -454,7 +454,7 @@ def main():
             # sottotitoli
             for b, e, im in subs:
                 if b <= t < e:
-                    fr.alpha_composite(im, (0, (1052 if s == 7 else 1072) - im.height)); break
+                    fr.alpha_composite(im, (0, (1052 if s == 7 else 1232) - im.height)); break  # altezza del computer; CTA sopra la card
             enc.stdin.write(fr.convert("RGB").tobytes()); n += 1
             if n % 150 == 0: print(f"frame {n}/{N}", file=sys.stderr, flush=True)
         dec.stdout.close(); dec.wait()
