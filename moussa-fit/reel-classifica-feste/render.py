@@ -48,6 +48,7 @@ INTRO_SHIFT = 150  # intro: Moussa si sporge, l'inquadratura scende per lasciare
 PANEL_IN = 2.0          # intro: la classifica entra
 EYE_ZOOM = (4, 4.40)    # "ti tengo d'occhio" -> zoom su Moussa
 SUBS = {
+    0: [(0.00, 1.74, "I *5 alimenti* più *insidiosi*"), (1.74, 2.66, "durante le *feste*"), (2.66, 3.95, "secondo un *personal trainer*.")],
     1: [(0.00, 1.10, "Al *quinto* posto,"), (1.12, 2.52, "*patatine* e *salatini*."), (2.56, 3.36, "Ne prendi uno,"),
         (3.38, 4.70, "all'improvviso sparisce"), (4.70, 5.66, "tutta la *ciotola*.")],
     2: [(0.36, 1.32, "Al *quarto* posto,"), (1.32, 2.12, "*fritture*."), (2.12, 3.99, "Tanto è *Natale*, vero?")],
