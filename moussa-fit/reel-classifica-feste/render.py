@@ -286,10 +286,11 @@ def main():
     title.append((0.0, shadowed(hd, 8, 0.5)))
     # impilamento senza sovrapposizioni: intestazione, 3 righe del gancio, pillola verde
     order = [4, 0, 1, 2, 3]; pad = {4: 24, 3: 30}  # bordo trasparente dell'ombra
-    GAP = 12; y = 232 - pad[4]; intro_ys = [0] * 5
+    GAPS = [8, 2, 2, 6]  # px reali: il gancio è un blocco unico, righe vicine ma mai sovrapposte
+    y = 232 - pad[4]; intro_ys = [0] * 5
     for j, k in enumerate(order):
         h = title[k][1].height; intro_ys[k] = y + h / 2; y += h
-        if j + 1 < len(order): y += GAP - pad.get(k, 0) - pad.get(order[j + 1], 0)
+        if j + 1 < len(order): y += GAPS[j] - pad.get(k, 0) - pad.get(order[j + 1], 0)
     y -= pad[3]
     global INTRO_SHIFT
     INTRO_SHIFT = max(INTRO_SHIFT, int(y + 20 - 427))
