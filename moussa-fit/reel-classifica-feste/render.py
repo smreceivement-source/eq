@@ -33,17 +33,18 @@ LABELS = {5: "PATATINE E SALATINI", 4: "FRITTURE", 3: "PANETTONE E PANDORO", 2: 
 # eventi per segmento, tempi nel file originale
 NUM_AT = {1: 0.18, 2: 0.50, 3: 0.70, 4: 0.58, 5: 0.60}          # "quinto/quarto/..." -> numero
 ROW_AT = {1: 1.22, 2: 1.40, 3: 1.62, 4: 1.52, 5: 1.50}          # nome dell'alimento -> riga compilata
-POS = {"R": (790, 382, 270), "TL": (262, 382, 270), "L2": (222, 715, 240), "R2": (842, 715, 240)}  # cx, cy, lato
+POS = {"R": (790, 382, 270), "TL": (262, 382, 270), "L2": (205, 700, 230), "R2": (878, 700, 220)}  # cx, cy, lato
 CARDS = {  # seg: [(t, img, pos)]
     1: [(1.10, "patatine.jpg", "R"), (4.10, "ciotola_vuota.jpg", "L2")],
     2: [(1.32, "fritture.jpg", "R2"), (2.78, "tavola.jpg", "R")],
     3: [(1.52, "panettone_pandoro.jpg", "R"), (3.58, "fetta_mezzo_chilo.jpg", "L2")],
-    4: [(1.44, "brindisi.jpg", "R2")],
+    4: [(1.44, "brindisi.jpg", "R")],
     5: [(1.40, "avanzi.jpg", "R"), (4.62, "epifania.jpg", "L2")],
     6: [(1.92, "tavola.jpg", "TL"), (5.42, "abitudini.jpg", "R")],
 }
-TITLE = [(0.00, "I 5 ALIMENTI", 80, WHITE), (0.00, "PIÙ PERICOLOSI", 90, YEL), (0.00, "DURANTE LE FESTE", 62, WHITE)]
-TITLE_PILL = (0.00, "SECONDO UN PERSONAL TRAINER")
+TITLE = [(0.00, "I 5 ALIMENTI", 68, WHITE), (0.00, "PIÙ PERICOLOSI", 78, YEL), (0.00, "DURANTE LE FESTE", 56, WHITE)]
+TITLE_PILL = (0.00, "SECONDO IL TUO PERSONAL TRAINER")
+INTRO_SHIFT = 150  # intro: Moussa si sporge, l'inquadratura scende per lasciare libero il gancio (sfondo specchiato e sfocato sopra)
 PANEL_IN = 2.0          # intro: la classifica entra
 EYE_ZOOM = (4, 4.40)    # "ti tengo d'occhio" -> zoom su Moussa
 SUBS = {
@@ -108,18 +109,28 @@ def render_sub(text, fd):
         if part == "*": hl = not hl; continue
         for w in part.split():
             w = w.strip(",.")
-            if w: toks.append((w.upper(), hl))
-    lines, cur = [], []
+            if not w: continue
+            glue = bool(toks) and (w in "!?" or toks[-1][0].endswith("'") or part[:1] in "!?")
+            toks.append((w.upper(), hl, glue))
+    # parole unite (apostrofo, ! ?) restano sulla stessa riga
+    groups = []
     for t in toks:
-        if cur and font.getlength(" ".join(x[0] for x in cur + [t])) > maxw: lines.append(cur); cur = [t]
-        else: cur.append(t)
+        if t[2] and groups: groups[-1].append(t)
+        else: groups.append([t])
+    def glen(gs): return sum(font.getlength(w) for g in gs for w, _, _ in g) + font.getlength(" ") * (len(gs) - 1)
+    lines, cur = [], []
+    for g in groups:
+        if cur and glen(cur + [g]) > maxw: lines.append(cur); cur = [g]
+        else: cur.append(g)
     if cur: lines.append(cur)
     lh = int(fs * 1.18)
     img = Image.new("RGBA", (W, lh * len(lines) + stroke * 4), (0, 0, 0, 0)); d = ImageDraw.Draw(img); sp = font.getlength(" ")
     for i, ln in enumerate(lines):
-        x = (W - (sum(font.getlength(w) for w, _ in ln) + sp * (len(ln) - 1))) / 2; y = stroke * 2 + i * lh
-        for w, h in ln:
-            d.text((x, y), w, font=font, fill=YEL if h else WHITE, stroke_width=stroke, stroke_fill=INK); x += font.getlength(w) + sp
+        x = (W - glen(ln)) / 2; y = stroke * 2 + i * lh
+        for g in ln:
+            for w, h, _ in g:
+                d.text((x, y), w, font=font, fill=YEL if h else WHITE, stroke_width=stroke, stroke_fill=INK); x += font.getlength(w)
+            x += sp
     sh = img.split()[3].filter(ImageFilter.GaussianBlur(fs * 0.12)).point(lambda v: int(v * 0.6))
     out = Image.new("RGBA", img.size, (0, 0, 0, 0)); out.putalpha(sh); out.alpha_composite(img)
     return out
@@ -144,9 +155,9 @@ class Panel:
         third = self.PW // 3
         for i, c in enumerate((GREEN, RED, YEL)):
             d.rectangle((i * third, self.HEAD - 8, (i + 1) * third if i < 2 else self.PW, self.HEAD - 2), fill=c)
-        f1 = F(fd, "900i", 30); f2 = F(fd, "800", 18)
+        f1 = F(fd, "900i", 30); f2 = F(fd, "800", 21)
         d.text((28, 14), "TOP 5", font=f1, fill=YEL)
-        d.text((28 + f1.getlength("TOP 5 ") + 6, 21), "ALIMENTI PIÙ PERICOLOSI DELLE FESTE", font=f2, fill=WHITE)
+        d.text((28 + f1.getlength("TOP 5 ") + 6, 20), "ALIMENTI PIÙ PERICOLOSI DELLE FESTE", font=f2, fill=WHITE)
         self.bg = shadowed(bg, 18, 0.5); self.pad = (self.bg.width - self.PW) // 2
         self.fl = F(fd, "900i", 38); self.fn = F(fd, "900", 34)
         self.labels = {n: text_img(LABELS[n], self.fl, WHITE) for n in LABELS}
@@ -223,7 +234,7 @@ def number_img(n, fd):
 
 
 def ig_card(fd, logo):
-    cw, ch = 820, 280
+    cw, ch = 880, 290
     c = Image.new("RGBA", (cw, ch), (0, 0, 0, 0))
     c.paste(Image.new("RGBA", (cw, ch), (18, 18, 18, 235)), (0, 0), rr_mask(cw, ch, 34))
     d = ImageDraw.Draw(c)
@@ -233,7 +244,7 @@ def ig_card(fd, logo):
     lg = Image.open(logo).convert("RGBA").resize((176, 176), Image.LANCZOS); c.alpha_composite(lg, (36, 44))
     d.text((240, 58), "SEGUIMI SU INSTAGRAM", font=F(fd, "800", 28), fill=YEL)
     d.text((240, 100), "MOUSSAFIT", font=F(fd, "900i", 60), fill=WHITE)
-    d.text((242, 178), HANDLE, font=F(fd, "800", 26), fill=WHITE)
+    d.text((242, 180), HANDLE, font=F(fd, "800", 29), fill=WHITE)
     return shadowed(c, 24, 0.6)
 
 
@@ -263,10 +274,26 @@ def main():
             cards.append((s, T(s, x) - 0.10, cache[key], pos))
     subs = [(T(s, b), T(s, e), render_sub(txt, fd)) for s, lst in SUBS.items() for b, e, txt in lst]
     title = [(T(0, x), text_img(txt, F(fd, "900i", sz), col, 8)) for x, txt, sz, col in TITLE]
-    pl = text_img(TITLE_PILL[1], F(fd, "800", 30), WHITE)
-    pill = Image.new("RGBA", (pl.width + 44, pl.height + 24), (0, 0, 0, 0))
-    pill.paste(Image.new("RGBA", pill.size, GREEN), (0, 0), rr_mask(pill.width, pill.height, 20)); pill.alpha_composite(pl, (22, 12))
+    pl = text_img(TITLE_PILL[1], F(fd, "800", 25), WHITE)
+    pill = Image.new("RGBA", (pl.width + 40, pl.height + 20), (0, 0, 0, 0))
+    pill.paste(Image.new("RGBA", pill.size, GREEN), (0, 0), rr_mask(pill.width, pill.height, 18)); pill.alpha_composite(pl, (20, 10))
     title.append((T(0, TITLE_PILL[0]), shadowed(pill, 10, 0.5)))
+    # intestazione: logo tondo + LE PILLOLE DI COACH MOUSSA
+    lg = Image.open(a.logo).convert("RGBA").resize((66, 66), Image.LANCZOS)
+    t1 = text_img("LE PILLOLE DI ", F(fd, "900i", 34), WHITE, 5); t2 = text_img("COACH MOUSSA", F(fd, "900i", 34), YEL, 5)
+    hd = Image.new("RGBA", (66 + 14 + t1.width + t2.width, 66), (0, 0, 0, 0)); hd.alpha_composite(lg, (0, 0))
+    hd.alpha_composite(t1, (80, (66 - t1.height) // 2)); hd.alpha_composite(t2, (80 + t1.width - 4, (66 - t2.height) // 2))
+    title.append((0.0, shadowed(hd, 8, 0.5)))
+    # impilamento senza sovrapposizioni: intestazione, 3 righe del gancio, pillola verde
+    order = [4, 0, 1, 2, 3]; pad = {4: 24, 3: 30}  # bordo trasparente dell'ombra
+    GAP = 12; y = 232 - pad[4]; intro_ys = [0] * 5
+    for j, k in enumerate(order):
+        h = title[k][1].height; intro_ys[k] = y + h / 2; y += h
+        if j + 1 < len(order): y += GAP - pad.get(k, 0) - pad.get(order[j + 1], 0)
+    y -= pad[3]
+    global INTRO_SHIFT
+    INTRO_SHIFT = max(INTRO_SHIFT, int(y + 20 - 427))
+    print("gancio fino a y", int(y), "spostamento intro", INTRO_SHIFT, file=sys.stderr)
     ig = (T(7, IG_AT), ig_card(fd, a.logo))
     panel_in = T(0, PANEL_IN); panel_out = starts[7] + 0.05; glow_t = starts[6] + 0.15
     eye_t = T(*EYE_ZOOM)
@@ -321,10 +348,15 @@ def main():
                 cw, ch = W / z, H / z; cx, cy = W / 2 + sx, H * 0.40 + sy
                 x0 = min(max(0, cx - cw * 0.5), W - cw); y0 = min(max(0, cy - ch * 0.40), H - ch)
                 base = base.transform((W, H), Image.AFFINE, (cw / W, 0, x0, 0, ch / H, y0), Image.BILINEAR)
+            if s == 0:
+                P = INTRO_SHIFT
+                top = base.crop((0, 0, W, P)).transpose(Image.FLIP_TOP_BOTTOM).filter(ImageFilter.GaussianBlur(14))
+                sh = Image.new("RGB", (W, H)); sh.paste(base.crop((0, 0, W, H - P)), (0, P)); sh.paste(top, (0, 0))
+                base = sh
             fr = base.convert("RGBA")
             # titolo intro
             if s == 0:
-                ys = [318, 404, 478, 262]
+                ys = intro_ys
                 for (tt, im), y in zip(title, ys):
                     if t >= tt: paste_scaled(fr, im, W / 2, y, 0.82 + 0.18 * ease_out_back((t - tt) / 0.25), 1.0)  # gancio leggibile dal 1° fotogramma
             # numero posizione
