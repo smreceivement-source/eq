@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""MOUSSA FIT – reel "I 5 alimenti più insidiosi durante le feste".
+"""MOUSSA FIT – reel "I 5 alimenti più pericolosi durante le feste".
+Area sicura Instagram: niente sopra y=230, sotto y=1500, a destra oltre x=960 nella metà bassa.
 Stesso standard del reel "Il cerchio": 1.1x, immagini pop per ogni cosa citata, sottotitoli parola chiave gialla,
 in più numero della posizione con colpo, classifica con le 5 linee che si compila, zoom punch sui tagli.
 
@@ -32,16 +33,17 @@ LABELS = {5: "PATATINE E SALATINI", 4: "FRITTURE", 3: "PANETTONE E PANDORO", 2: 
 # eventi per segmento, tempi nel file originale
 NUM_AT = {1: 0.18, 2: 0.50, 3: 0.70, 4: 0.58, 5: 0.60}          # "quinto/quarto/..." -> numero
 ROW_AT = {1: 1.22, 2: 1.40, 3: 1.62, 4: 1.52, 5: 1.50}          # nome dell'alimento -> riga compilata
-CARDS = {  # seg: [(t, img, pos)]  pos: R = alto destra, C = alto centro
-    1: [(1.10, "patatine.jpg", "R"), (4.10, "ciotola_vuota.jpg", "R")],
-    2: [(1.32, "fritture.jpg", "R"), (2.78, "tavola.jpg", "R")],
-    3: [(1.52, "panettone_pandoro.jpg", "R"), (3.58, "fetta_mezzo_chilo.jpg", "R")],
-    4: [(1.44, "brindisi.jpg", "R")],
-    5: [(1.40, "avanzi.jpg", "R"), (4.62, "epifania.jpg", "R")],
-    6: [(1.92, "tavola.jpg", "C"), (5.42, "abitudini.jpg", "C")],
+POS = {"R": (790, 382, 270), "TL": (262, 382, 270), "L2": (222, 715, 240), "R2": (842, 715, 240)}  # cx, cy, lato
+CARDS = {  # seg: [(t, img, pos)]
+    1: [(1.10, "patatine.jpg", "R"), (4.10, "ciotola_vuota.jpg", "L2")],
+    2: [(1.32, "fritture.jpg", "R2"), (2.78, "tavola.jpg", "R")],
+    3: [(1.52, "panettone_pandoro.jpg", "R"), (3.58, "fetta_mezzo_chilo.jpg", "L2")],
+    4: [(1.44, "brindisi.jpg", "R2")],
+    5: [(1.40, "avanzi.jpg", "R"), (4.62, "epifania.jpg", "L2")],
+    6: [(1.92, "tavola.jpg", "TL"), (5.42, "abitudini.jpg", "R")],
 }
-TITLE = [(0.00, "I 5 ALIMENTI", 92, WHITE), (1.02, "PIÙ INSIDIOSI", 104, YEL), (1.72, "DURANTE LE FESTE", 74, WHITE)]
-TITLE_PILL = (2.64, "SECONDO UN PERSONAL TRAINER")
+TITLE = [(0.00, "I 5 ALIMENTI", 80, WHITE), (0.00, "PIÙ PERICOLOSI", 90, YEL), (0.00, "DURANTE LE FESTE", 62, WHITE)]
+TITLE_PILL = (0.00, "SECONDO UN PERSONAL TRAINER")
 PANEL_IN = 2.0          # intro: la classifica entra
 EYE_ZOOM = (4, 4.40)    # "ti tengo d'occhio" -> zoom su Moussa
 SUBS = {
@@ -100,7 +102,7 @@ def text_img(txt, font, fill, stroke=0, sfill=INK):
     return im
 
 def render_sub(text, fd):
-    fs = int(W * 0.058); font = F(fd, "900", fs); stroke = max(2, int(fs * 0.11)); maxw = int(W * 0.84)
+    fs = int(W * 0.058); font = F(fd, "900", fs); stroke = max(2, int(fs * 0.11)); maxw = int(W * 0.78)
     toks, hl = [], False
     for part in text.replace("*", "\x00*\x00").split("\x00"):
         if part == "*": hl = not hl; continue
@@ -131,8 +133,8 @@ def paste_scaled(fr, img, cx, cy, scale, alpha=1.0):
 
 class Panel:
     """Classifica: 5 linee (1 in alto, 5 in basso) che si compilano dal 5 all'1."""
-    X0, Y0, PW = 54, 1268, 850
-    HEAD, ROWH = 74, 78
+    X0, Y0, PW = 70, 1090, 800
+    HEAD, ROWH = 62, 66
 
     def __init__(self, fd):
         self.fd = fd; self.PH = self.HEAD + 5 * self.ROWH + 26
@@ -142,19 +144,19 @@ class Panel:
         third = self.PW // 3
         for i, c in enumerate((GREEN, RED, YEL)):
             d.rectangle((i * third, self.HEAD - 8, (i + 1) * third if i < 2 else self.PW, self.HEAD - 2), fill=c)
-        f1 = F(fd, "900i", 34); f2 = F(fd, "800", 20)
-        d.text((30, 18), "TOP 5", font=f1, fill=YEL)
-        d.text((30 + f1.getlength("TOP 5 ") + 6, 26), "ALIMENTI INSIDIOSI DELLE FESTE", font=f2, fill=WHITE)
+        f1 = F(fd, "900i", 30); f2 = F(fd, "800", 18)
+        d.text((28, 14), "TOP 5", font=f1, fill=YEL)
+        d.text((28 + f1.getlength("TOP 5 ") + 6, 21), "ALIMENTI PIÙ PERICOLOSI DELLE FESTE", font=f2, fill=WHITE)
         self.bg = shadowed(bg, 18, 0.5); self.pad = (self.bg.width - self.PW) // 2
-        self.fl = F(fd, "900i", 44); self.fn = F(fd, "900", 40)
+        self.fl = F(fd, "900i", 38); self.fn = F(fd, "900", 34)
         self.labels = {n: text_img(LABELS[n], self.fl, WHITE) for n in LABELS}
         self.nums = {}
         for n in range(1, 6):
             for on in (0, 1):
-                b = Image.new("RGBA", (58, 58), (0, 0, 0, 0)); bd = ImageDraw.Draw(b)
-                bd.rounded_rectangle((0, 0, 57, 57), 14, fill=YEL if on else (255, 255, 255, 40), outline=None if on else (255, 255, 255, 110), width=2)
+                b = Image.new("RGBA", (50, 50), (0, 0, 0, 0)); bd = ImageDraw.Draw(b)
+                bd.rounded_rectangle((0, 0, 49, 49), 12, fill=YEL if on else (255, 255, 255, 40), outline=None if on else (255, 255, 255, 110), width=2)
                 t = str(n); fw = self.fn.getlength(t)
-                bd.text(((58 - fw) / 2, 4), t, font=self.fn, fill=INK if on else (255, 255, 255, 200))
+                bd.text(((50 - fw) / 2, 3), t, font=self.fn, fill=INK if on else (255, 255, 255, 200))
                 self.nums[(n, on)] = b
 
     def draw(self, fr, t, fill_times, active, appear_t=None, exit_t=None, glow_t=None):
@@ -188,9 +190,9 @@ class Panel:
             nb = self.nums[(n, 1 if filled else 0)]
             if filled and t - ft < 0.3:
                 s = 0.6 + 0.4 * ease_out_back((t - ft) / 0.3, 2.4)
-                nb = nb.resize((int(58 * s), int(58 * s)), Image.BILINEAR)
-            layer.alpha_composite(nb, (p + 30 + (58 - nb.width) // 2, y + (58 - nb.height) // 2))
-            lx0, lx1, ly = p + 112, p + self.PW - 34, y + 50
+                nb = nb.resize((int(50 * s), int(50 * s)), Image.BILINEAR)
+            layer.alpha_composite(nb, (p + 28 + (50 - nb.width) // 2, y + (50 - nb.height) // 2))
+            lx0, lx1, ly = p + 100, p + self.PW - 30, y + 44
             if not filled:
                 d.rectangle((lx0, ly, lx0 + int((lx1 - lx0) * max(0, lk)), ly + 3), fill=(255, 255, 255, 120))
             else:
@@ -198,15 +200,15 @@ class Panel:
                 lab = self.labels[n]
                 cw = int(lab.width * k)
                 if cw > 0:
-                    layer.alpha_composite(lab.crop((0, 0, cw, lab.height)), (lx0 + int((1 - k) * 30), y + 6))
+                    layer.alpha_composite(lab.crop((0, 0, cw, lab.height)), (lx0 + int((1 - k) * 30), y + 5))
                 d.rectangle((lx0, ly + 4, lx1, ly + 6), fill=(255, 199, 44, 150))
         if alpha < 1: layer.putalpha(layer.split()[3].point(lambda v: int(v * alpha)))
         fr.alpha_composite(layer, (self.X0 - p, self.Y0 - p + dy))
 
 
 def number_img(n, fd):
-    f = F(fd, "900i", 250); num = text_img(f"{n}°", f, YEL, 12)
-    lab = text_img("POSTO", F(fd, "900i", 44), WHITE)
+    f = F(fd, "900i", 190); num = text_img(f"{n}°", f, YEL, 10)
+    lab = text_img("POSTO", F(fd, "900i", 36), WHITE)
     pill = Image.new("RGBA", (lab.width + 40, lab.height + 22), (0, 0, 0, 0))
     pill.paste(Image.new("RGBA", pill.size, INK), (0, 0), rr_mask(pill.width, pill.height, 14))
     pill.alpha_composite(lab, (20, 11))
@@ -221,17 +223,17 @@ def number_img(n, fd):
 
 
 def ig_card(fd, logo):
-    cw, ch = 900, 300
+    cw, ch = 820, 280
     c = Image.new("RGBA", (cw, ch), (0, 0, 0, 0))
     c.paste(Image.new("RGBA", (cw, ch), (18, 18, 18, 235)), (0, 0), rr_mask(cw, ch, 34))
     d = ImageDraw.Draw(c)
     for i, col in enumerate((GREEN, RED, YEL)):
         d.rectangle((i * cw // 3, ch - 14, (i + 1) * cw // 3, ch - 1), fill=col)
     c.paste(Image.new("RGBA", (cw, ch), (0, 0, 0, 0)), (0, 0), Image.eval(rr_mask(cw, ch, 34), lambda v: 255 - v))
-    lg = Image.open(logo).convert("RGBA").resize((190, 190), Image.LANCZOS); c.alpha_composite(lg, (40, 46))
-    d.text((260, 62), "SEGUIMI SU INSTAGRAM", font=F(fd, "800", 30), fill=YEL)
-    d.text((260, 108), "MOUSSAFIT", font=F(fd, "900i", 66), fill=WHITE)
-    d.text((262, 190), HANDLE, font=F(fd, "800", 29), fill=WHITE)
+    lg = Image.open(logo).convert("RGBA").resize((176, 176), Image.LANCZOS); c.alpha_composite(lg, (36, 44))
+    d.text((240, 58), "SEGUIMI SU INSTAGRAM", font=F(fd, "800", 28), fill=YEL)
+    d.text((240, 100), "MOUSSAFIT", font=F(fd, "900i", 60), fill=WHITE)
+    d.text((242, 178), HANDLE, font=F(fd, "800", 26), fill=WHITE)
     return shadowed(c, 24, 0.6)
 
 
@@ -256,8 +258,9 @@ def main():
     cards = []
     for s, lst in CARDS.items():
         for x, f, pos in lst:
-            if f not in cache: cache[f] = build_card(f"{a.img}/{f}", card_size if pos == "R" else 380)
-            cards.append((s, T(s, x) - 0.10, cache[f], pos))
+            key = (f, POS[pos][2])
+            if key not in cache: cache[key] = build_card(f"{a.img}/{f}", POS[pos][2])
+            cards.append((s, T(s, x) - 0.10, cache[key], pos))
     subs = [(T(s, b), T(s, e), render_sub(txt, fd)) for s, lst in SUBS.items() for b, e, txt in lst]
     title = [(T(0, x), text_img(txt, F(fd, "900i", sz), col, 8)) for x, txt, sz, col in TITLE]
     pl = text_img(TITLE_PILL[1], F(fd, "800", 30), WHITE)
@@ -321,24 +324,25 @@ def main():
             fr = base.convert("RGBA")
             # titolo intro
             if s == 0:
-                ys = [150, 262, 384, 470]
+                ys = [318, 404, 478, 262]
                 for (tt, im), y in zip(title, ys):
-                    if t >= tt: paste_scaled(fr, im, W / 2, y, 0.4 + 0.6 * ease_out_back((t - tt) / 0.22), min(1, (t - tt) * 8))
+                    if t >= tt: paste_scaled(fr, im, W / 2, y, 0.82 + 0.18 * ease_out_back((t - tt) / 0.25), 1.0)  # gancio leggibile dal 1° fotogramma
             # numero posizione
             if s in nums:
                 tt, im = nums[s]
                 if t >= tt:
                     k = (t - tt) / 0.22
-                    paste_scaled(fr, im, W * 0.235, 300, 2.3 - 1.3 * ease_out(k) if k < 1 else 1.0, min(1, k * 3))
+                    paste_scaled(fr, im, 262, 382, 2.3 - 1.3 * ease_out(k) if k < 1 else 1.0, min(1, k * 3))
             # immagini
-            act = None
-            for cs, tt, im, pos in cards:
-                if cs == s and t >= tt: act = (tt, im, pos)
-            if act:
-                tt, im, pos = act; k = (t - tt) / 0.18
-                cx = W * 0.72 if pos == "R" else W / 2
-                slide = (1 - ease_out(k)) * 60
-                paste_scaled(fr, im, cx + slide, 300 if pos == "R" else 300, 0.55 + 0.45 * ease_out_back(k, 1.9), min(1, k * 2.5))
+            mine = [(tt, im, pos) for cs, tt, im, pos in cards if cs == s and t >= tt]
+            if len(mine) >= 2 and mine[-1][2] != mine[-2][2]:  # uscita della precedente
+                tt0, im0, p0 = mine[-2]; q = (t - mine[-1][0]) / 0.16
+                if q < 1: paste_scaled(fr, im0, POS[p0][0], POS[p0][1], 1 - 0.5 * q, 1 - q)
+            if mine:
+                tt, im, pos = mine[-1]; k = (t - tt) / 0.18
+                cx, cy, _ = POS[pos]
+                slide = (1 - ease_out(k)) * 60 * (1 if cx > W / 2 else -1)
+                paste_scaled(fr, im, cx + slide, cy, 0.55 + 0.45 * ease_out_back(k, 1.9), min(1, k * 2.5))
             # classifica
             if s < 7 or t < panel_out + 0.4:
                 active = RANK.get(s)
@@ -346,11 +350,11 @@ def main():
                            exit_t=panel_out if s == 7 else None, glow_t=glow_t if s >= 6 else None)
             # card instagram
             if s == 7 and t >= ig[0]:
-                paste_scaled(fr, ig[1], W / 2, 1440, 0.5 + 0.5 * ease_out_back((t - ig[0]) / 0.25, 1.8), min(1, (t - ig[0]) * 6))
+                paste_scaled(fr, ig[1], W * 0.46, 1290, 0.5 + 0.5 * ease_out_back((t - ig[0]) / 0.25, 1.8), min(1, (t - ig[0]) * 6))
             # sottotitoli
             for b, e, im in subs:
                 if b <= t < e:
-                    fr.alpha_composite(im, (0, 1062)); break
+                    fr.alpha_composite(im, (0, 1072 - im.height)); break
             enc.stdin.write(fr.convert("RGB").tobytes()); n += 1
             if n % 150 == 0: print(f"frame {n}/{N}", file=sys.stderr, flush=True)
         dec.stdout.close(); dec.wait()
