@@ -40,7 +40,7 @@ CARDS = {  # seg: [(t, img, pos)]
     3: [(1.52, "panettone_pandoro.jpg", "R"), (3.58, "fetta_mezzo_chilo.jpg", "L2")],
     4: [(1.44, "brindisi.jpg", "R")],
     5: [(1.40, "avanzi.jpg", "R"), (4.62, "epifania.jpg", "L2")],
-    6: [(1.92, "tavola.jpg", "TL"), (5.42, "abitudini.jpg", "R")],
+    # chiusura (seg 6): solo Moussa e sottotitoli, nessuna immagine
 }
 TITLE = [(0.00, "I 5 ALIMENTI", 68, WHITE), (0.00, "PIÙ PERICOLOSI", 78, YEL), (0.00, "DURANTE LE FESTE", 56, WHITE)]
 TITLE_PILL = (0.00, "SECONDO IL TUO PERSONAL TRAINER")
@@ -143,8 +143,8 @@ def paste_scaled(fr, img, cx, cy, scale, alpha=1.0):
 
 
 class Panel:
-    """Classifica: 5 linee (1 in alto, 5 in basso) che si compilano dal 5 all'1."""
-    X0, Y0, PW = 70, 1090, 800
+    """(Non usata: la tabella completa non compare mai nel reel.)"""
+    X0, Y0, PW = 140, 1090, 800
     HEAD, ROWH = 62, 66
 
     def __init__(self, fd):
@@ -217,6 +217,24 @@ class Panel:
         fr.alpha_composite(layer, (self.X0 - p, self.Y0 - p + dy))
 
 
+def row_badge(n, fd):
+    """Riga singola della classifica: [numero] NOME, centrata."""
+    fl = F(fd, "900i", 50); fn = F(fd, "900", 44)
+    lab = text_img(LABELS[n], fl, WHITE)
+    box = 70; padx = 22; h = 96
+    w = padx + box + 22 + lab.width + padx + 8
+    im = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    im.paste(Image.new("RGBA", (w, h), (18, 18, 18, 225)), (0, 0), rr_mask(w, h, 24))
+    d = ImageDraw.Draw(im)
+    d.rounded_rectangle((padx, (h - box) // 2, padx + box, (h + box) // 2), 16, fill=YEL)
+    t = str(n); d.text((padx + (box - fn.getlength(t)) / 2, (h - box) // 2 + 7), t, font=fn, fill=INK)
+    third = (w - 48) / 3
+    for i, c in enumerate((GREEN, RED, YEL)):
+        d.rectangle((24 + i * third, h - 9, 24 + (i + 1) * third, h - 4), fill=c)
+    im.alpha_composite(lab, (padx + box + 22, (h - lab.height) // 2 - 3))
+    return shadowed(im, 16, 0.55), lab, None
+
+
 def number_img(n, fd):
     f = F(fd, "900i", 190); num = text_img(f"{n}°", f, YEL, 10)
     lab = text_img("POSTO", F(fd, "900i", 36), WHITE)
@@ -285,6 +303,8 @@ def main():
     def T(seg, x): return starts[seg] + (x - SEGS[seg][1]) / SPEED
 
     fill_times = {RANK[s]: T(s, ROW_AT[s]) for s in RANK}
+    badges = {n: row_badge(n, fd) for n in LABELS}
+    ROW_Y = 1160
     panel = Panel(fd)
     nums = {s: (T(s, NUM_AT[s]), number_img(RANK[s], fd)) for s in RANK}
     card_size = 340
@@ -320,7 +340,7 @@ def main():
     print("gancio fino a y", int(y), "spostamento intro", INTRO_SHIFT, file=sys.stderr)
     ig_a, btn_c = ig_card(fd, a.logo, a.profile); ig_b, _ = ig_card(fd, a.logo, a.profile, True)
     ig = (T(7, IG_AT), ig_a); tap_t = T(7, IG_AT) + 0.80
-    panel_in = T(0, PANEL_IN); panel_out = starts[7] + 0.05; glow_t = starts[6] + 0.15
+    panel_in = T(0, PANEL_IN); panel_out = starts[7] + 0.05; glow_t = starts[6] + 0.55
     eye_t = T(*EYE_ZOOM)
 
     # audio
@@ -330,7 +350,7 @@ def main():
     for _, tt, _, _ in cards: sfx.append((tt, "pop.wav", 0.85))
     for n, tt in fill_times.items(): sfx.append((tt + 0.05, "ding.wav", 0.32))
     for tt, _ in title: sfx.append((tt, "pop.wav", 0.75))
-    sfx.append((ig[0], "pop.wav", 0.85)); sfx.append((tap_t, "pop.wav", 0.6)); sfx.append((tap_t + 0.08, "ding.wav", 0.35)); sfx.append((glow_t, "ding.wav", 0.3))
+    sfx.append((ig[0], "pop.wav", 0.85)); sfx.append((tap_t, "pop.wav", 0.6)); sfx.append((tap_t + 0.08, "ding.wav", 0.35));
     sfx = [(max(0, x), f, v) for x, f, v in sfx if x < total]
     ain, flt = [], []
     for k, (c, i, o) in enumerate(SEGS):
@@ -401,14 +421,22 @@ def main():
                 slide = (1 - ease_out(k)) * 60 * (1 if cx > W / 2 else -1)
                 paste_scaled(fr, im, cx + slide, cy, 0.55 + 0.45 * ease_out_back(k, 1.9), min(1, k * 2.5))
             # classifica
-            if s < 7 or t < panel_out + 0.4:
-                active = RANK.get(s)
-                panel.draw(fr, t, fill_times, active, appear_t=panel_in if s == 0 else None,
-                           exit_t=panel_out if s == 7 else None, glow_t=glow_t if s >= 6 else None)
+            # posizioni 5..1: solo la riga corrente, centrata; sparisce a fine posizione
+            if s in RANK:
+                n_ = RANK[s]; ft = fill_times[n_]
+                if t >= ft:
+                    bimg, lab, _ = badges[n_]
+                    k = ease_out((t - ft) / 0.30)
+                    seg_end = starts[s + 1]
+                    q = max(0.0, (t - (seg_end - 0.22)) / 0.22)  # uscita
+                    sc = (0.7 + 0.3 * ease_out_back((t - ft) / 0.30, 2.0)) * (1 - 0.25 * q)
+                    paste_scaled(fr, bimg, W / 2, ROW_Y + (1 - k) * 60, sc, min(1, (t - ft) * 5) * (1 - q))
+            # la tabella completa non compare mai: solo la riga della posizione corrente
+
             # card instagram
             if s == 7 and t >= ig[0]:
                 card = ig_b if t >= tap_t + 0.06 else ig[1]
-                cx, cy = W * 0.47, 1064 + card.height / 2 - 72
+                cx, cy = W / 2, 1064 + card.height / 2 - 72
                 paste_scaled(fr, card, cx, cy, 0.5 + 0.5 * ease_out_back((t - ig[0]) / 0.25, 1.8), min(1, (t - ig[0]) * 6))
                 bx = cx - card.width / 2 + btn_c[0]; by = cy - card.height / 2 + btn_c[1]
                 if tap_t - 0.25 <= t < tap_t + 0.45:  # dito che tocca: cerchio che si stringe, poi onda
