@@ -4,7 +4,7 @@ Area sicura Instagram: niente sopra y=230, sotto y=1500, a destra oltre x=960 ne
 Stesso standard del reel "Il cerchio": 1.1x, immagini pop per ogni cosa citata, sottotitoli parola chiave gialla,
 in più numero della posizione con colpo, classifica con le 5 linee che si compila, zoom punch sui tagli.
 
-Uso: python3 render.py SRC_DIR IMG_DIR FONT_DIR SFX_DIR LOGO OUT.mp4 [--preview]
+Uso: python3 render.py SRC_DIR IMG_DIR FONT_DIR SFX_DIR LOGO OUT.mp4 --profile SCREEN_PROFILO.jpg [--preview]
 """
 import argparse, math, subprocess, sys
 import numpy as np
@@ -233,24 +233,47 @@ def number_img(n, fd):
     return shadowed(out, 16, 0.6)
 
 
-def ig_card(fd, logo):
-    cw, ch = 880, 290
+def ig_card(fd, logo, profile, followed=False):
+    """Screenshot del profilo Instagram ufficiale con intestazione SEGUIMI SUL MIO PROFILO UFFICIALE."""
+    cw = 696; b = 8
+    shot = Image.open(profile).convert("RGB")
+    sh_h = int(shot.height * (cw - 2 * b) / shot.width)
+    shot = shot.resize((cw - 2 * b, sh_h), Image.LANCZOS)
+    head_h = 62; ch = head_h + sh_h + b + 12
     c = Image.new("RGBA", (cw, ch), (0, 0, 0, 0))
-    c.paste(Image.new("RGBA", (cw, ch), (18, 18, 18, 235)), (0, 0), rr_mask(cw, ch, 34))
+    c.paste(Image.new("RGBA", (cw, ch), WHITE), (0, 0), rr_mask(cw, ch, 30))
+    hd = Image.new("RGBA", (cw, head_h + 30), INK); hm = Image.new("L", hd.size, 0)
+    ImageDraw.Draw(hm).rounded_rectangle((0, 0, cw - 1, head_h + 29), 30, fill=255)
+    hm.paste(0, (0, head_h, cw, head_h + 30)); c.paste(hd, (0, 0), hm)
     d = ImageDraw.Draw(c)
+    lg = Image.open(logo).convert("RGBA").resize((46, 46), Image.LANCZOS); c.alpha_composite(lg, (16, 8))
+    f = F(fd, "900i", 29); t1 = "SEGUIMI SUL MIO "; t2 = "PROFILO UFFICIALE"
+    x = 74 + (cw - 74 - 16 - f.getlength(t1 + t2)) / 2
+    d.text((x, 13), t1, font=f, fill=WHITE); d.text((x + f.getlength(t1), 13), t2, font=f, fill=YEL)
+    sm = rr_mask(shot.width, sh_h, 18)
+    c.paste(shot, (b, head_h + 6), sm)
     for i, col in enumerate((GREEN, RED, YEL)):
-        d.rectangle((i * cw // 3, ch - 14, (i + 1) * cw // 3, ch - 1), fill=col)
-    c.paste(Image.new("RGBA", (cw, ch), (0, 0, 0, 0)), (0, 0), Image.eval(rr_mask(cw, ch, 34), lambda v: 255 - v))
-    lg = Image.open(logo).convert("RGBA").resize((176, 176), Image.LANCZOS); c.alpha_composite(lg, (36, 44))
-    d.text((240, 58), "SEGUIMI SU INSTAGRAM", font=F(fd, "800", 28), fill=YEL)
-    d.text((240, 100), "MOUSSAFIT", font=F(fd, "900i", 60), fill=WHITE)
-    d.text((242, 180), HANDLE, font=F(fd, "800", 29), fill=WHITE)
-    return shadowed(c, 24, 0.6)
+        d.rectangle((i * cw // 3 + (14 if i == 0 else 0), ch - 6, (i + 1) * cw // 3 - (14 if i == 2 else 0), ch - 1), fill=col)
+    # pulsante Instagram a destra del nome: "Segui" blu -> "Segui già ✓" grigio
+    bw, bh = 196, 54
+    bx0 = cw - b - bw - 22; by0 = head_h + 6 + int(sh_h * 0.035)
+    btn = Image.new("RGBA", (bw, bh), (0, 0, 0, 0)); bd = ImageDraw.Draw(btn)
+    bd.rounded_rectangle((0, 0, bw - 1, bh - 1), 14, fill=(239, 239, 239, 255) if followed else (0, 149, 246, 255))
+    fb = F(fd, "800", 27); txt = "Segui già" if followed else "Segui"
+    tw = fb.getlength(txt) + (34 if followed else 0); x0 = (bw - tw) / 2
+    bd.text((x0, 11), txt, font=fb, fill=INK if followed else WHITE)
+    if followed:  # spunta
+        cx0 = x0 + fb.getlength(txt) + 10
+        bd.line((cx0, 28, cx0 + 8, 37, cx0 + 23, 18), fill=INK, width=5, joint="curve")
+    c.alpha_composite(btn, (bx0, by0))
+    pad = 72
+    return shadowed(c, 24, 0.6), (pad + bx0 + bw / 2, pad + by0 + bh / 2)
 
 
 def main():
     ap = argparse.ArgumentParser()
     for k in ("src", "img", "fonts", "sfx", "logo", "out"): ap.add_argument(k)
+    ap.add_argument("--profile", required=True, help="screenshot del profilo Instagram (non nel repo)")
     ap.add_argument("--preview", action="store_true"); ap.add_argument("--crf", type=int, default=17)
     a = ap.parse_args(); fd = a.fonts
 
@@ -295,7 +318,8 @@ def main():
     global INTRO_SHIFT
     INTRO_SHIFT = max(INTRO_SHIFT, int(y + 20 - 427))
     print("gancio fino a y", int(y), "spostamento intro", INTRO_SHIFT, file=sys.stderr)
-    ig = (T(7, IG_AT), ig_card(fd, a.logo))
+    ig_a, btn_c = ig_card(fd, a.logo, a.profile); ig_b, _ = ig_card(fd, a.logo, a.profile, True)
+    ig = (T(7, IG_AT), ig_a); tap_t = T(7, IG_AT) + 0.80
     panel_in = T(0, PANEL_IN); panel_out = starts[7] + 0.05; glow_t = starts[6] + 0.15
     eye_t = T(*EYE_ZOOM)
 
@@ -306,7 +330,7 @@ def main():
     for _, tt, _, _ in cards: sfx.append((tt, "pop.wav", 0.85))
     for n, tt in fill_times.items(): sfx.append((tt + 0.05, "ding.wav", 0.32))
     for tt, _ in title: sfx.append((tt, "pop.wav", 0.75))
-    sfx.append((ig[0], "pop.wav", 0.85)); sfx.append((glow_t, "ding.wav", 0.3))
+    sfx.append((ig[0], "pop.wav", 0.85)); sfx.append((tap_t, "pop.wav", 0.6)); sfx.append((tap_t + 0.08, "ding.wav", 0.35)); sfx.append((glow_t, "ding.wav", 0.3))
     sfx = [(max(0, x), f, v) for x, f, v in sfx if x < total]
     ain, flt = [], []
     for k, (c, i, o) in enumerate(SEGS):
@@ -383,11 +407,26 @@ def main():
                            exit_t=panel_out if s == 7 else None, glow_t=glow_t if s >= 6 else None)
             # card instagram
             if s == 7 and t >= ig[0]:
-                paste_scaled(fr, ig[1], W * 0.46, 1290, 0.5 + 0.5 * ease_out_back((t - ig[0]) / 0.25, 1.8), min(1, (t - ig[0]) * 6))
+                card = ig_b if t >= tap_t + 0.06 else ig[1]
+                cx, cy = W * 0.47, 1064 + card.height / 2 - 72
+                paste_scaled(fr, card, cx, cy, 0.5 + 0.5 * ease_out_back((t - ig[0]) / 0.25, 1.8), min(1, (t - ig[0]) * 6))
+                bx = cx - card.width / 2 + btn_c[0]; by = cy - card.height / 2 + btn_c[1]
+                if tap_t - 0.25 <= t < tap_t + 0.45:  # dito che tocca: cerchio che si stringe, poi onda
+                    q = (t - tap_t) / 0.45
+                    ov = Image.new("RGBA", (260, 260), (0, 0, 0, 0)); od = ImageDraw.Draw(ov)
+                    if t < tap_t:
+                        r = 34 + 40 * (tap_t - t) / 0.25
+                        od.ellipse((130 - r, 130 - r, 130 + r, 130 + r), fill=(255, 255, 255, 150), outline=(255, 255, 255, 230), width=4)
+                    else:
+                        r = 30 + 90 * ease_out(q); al = int(220 * (1 - q))
+                        od.ellipse((130 - r, 130 - r, 130 + r, 130 + r), outline=(255, 255, 255, al), width=6)
+                        r2 = 30 * (1 - q)
+                        od.ellipse((130 - r2, 130 - r2, 130 + r2, 130 + r2), fill=(255, 255, 255, int(170 * (1 - q))))
+                    fr.alpha_composite(ov, (int(bx - 130), int(by - 130)))
             # sottotitoli
             for b, e, im in subs:
                 if b <= t < e:
-                    fr.alpha_composite(im, (0, 1072 - im.height)); break
+                    fr.alpha_composite(im, (0, (1052 if s == 7 else 1072) - im.height)); break
             enc.stdin.write(fr.convert("RGB").tobytes()); n += 1
             if n % 150 == 0: print(f"frame {n}/{N}", file=sys.stderr, flush=True)
         dec.stdout.close(); dec.wait()
