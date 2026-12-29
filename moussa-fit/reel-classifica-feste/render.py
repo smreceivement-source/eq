@@ -341,6 +341,9 @@ def main():
     print("gancio fino a y", int(y), "spostamento intro", INTRO_SHIFT, file=sys.stderr)
     ig_a, btn_c = ig_card(fd, a.logo, a.profile); ig_b, _ = ig_card(fd, a.logo, a.profile, True)
     ig = (T(7, IG_AT), ig_a); tap_t = T(7, IG_AT) + 0.80
+    # finale: card in alto, l'inquadratura scende come nell'intro per lasciare libera la testa
+    SHIFT = {0: INTRO_SHIFT, 7: max(0, int(232 + ig_a.height - 2 * 72 + 25 - 511))}
+    print("spostamento finale", SHIFT[7], file=sys.stderr)
     panel_in = T(0, PANEL_IN); panel_out = starts[7] + 0.05; glow_t = starts[6] + 0.55
     eye_t = T(*EYE_ZOOM)
 
@@ -394,8 +397,8 @@ def main():
                 cw, ch = W / z, H / z; cx, cy = W / 2 + sx, H * 0.40 + sy
                 x0 = min(max(0, cx - cw * 0.5), W - cw); y0 = min(max(0, cy - ch * 0.40), H - ch)
                 base = base.transform((W, H), Image.AFFINE, (cw / W, 0, x0, 0, ch / H, y0), Image.BILINEAR)
-            if s == 0:
-                P = INTRO_SHIFT
+            P = SHIFT.get(s, 0)
+            if P:
                 top = base.crop((0, 0, W, P)).transpose(Image.FLIP_TOP_BOTTOM).filter(ImageFilter.GaussianBlur(14))
                 sh = Image.new("RGB", (W, H)); sh.paste(base.crop((0, 0, W, H - P)), (0, P)); sh.paste(top, (0, 0))
                 base = sh
@@ -437,7 +440,7 @@ def main():
             # card instagram
             if s == 7 and t >= ig[0]:
                 card = ig_b if t >= tap_t + 0.06 else ig[1]
-                cx, cy = W / 2, 1064 + card.height / 2 - 72
+                cx, cy = W / 2, 232 + card.height / 2 - 72
                 paste_scaled(fr, card, cx, cy, 0.5 + 0.5 * ease_out_back((t - ig[0]) / 0.25, 1.8), min(1, (t - ig[0]) * 6))
                 bx = cx - card.width / 2 + btn_c[0]; by = cy - card.height / 2 + btn_c[1]
                 if tap_t - 0.25 <= t < tap_t + 0.45:  # dito che tocca: cerchio che si stringe, poi onda
@@ -455,7 +458,7 @@ def main():
             # sottotitoli
             for b, e, im in subs:
                 if b <= t < e:
-                    fr.alpha_composite(im, (0, (1052 if s == 7 else 1232) - im.height)); break  # altezza del computer; CTA sopra la card
+                    fr.alpha_composite(im, (0, 1232 + SHIFT.get(s, 0) - im.height)); break  # sempre all'altezza del computer
             enc.stdin.write(fr.convert("RGB").tobytes()); n += 1
             if n % 150 == 0: print(f"frame {n}/{N}", file=sys.stderr, flush=True)
         dec.stdout.close(); dec.wait()
